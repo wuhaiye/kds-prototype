@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美团餐饮 KDS · 后厨智能厨显系统</title>
+<style>
+  :root {
+    --bg-primary: #0d0f14;
+    --bg-secondary: #161a23;
+    --bg-card: #1c2130;
+    --bg-card-hover: #232a3a;
+    --border: #2a3347;
+    --border-active: #3d4f6e;
+    --text-primary: #f0f4ff;
+    --text-secondary: #8a9bba;
+    --text-muted: #4a5a7a;
+    --accent-blue: #3b82f6;
+    --accent-orange: #f97316;
+    --accent-red: #ef4444;
+    --accent-green: #22c55e;
+    --accent-yellow: #eab308;
+    --accent-purple: #a855f7;
+    --status-pending: #374151;
+    --status-pending-text: #9ca3af;
+    --status-cooking: #1d4ed8;
+    --status-cooking-text: #93c5fd;
+    --status-done: #166534;
+    --status-done-text: #86efac;
+    --tag-dine: #1e3a5f;
+    --tag-dine-text: #60a5fa;
+    --tag-delivery: #3f1d5f;
+    --tag-delivery-text: #c084fc;
+    --tag-takeout: #1f3a1f;
+    --tag-takeout-text: #4ade80;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== 顶部导航栏 ===== */
+  .topbar {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .logo-text {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .divider-v {
+    width: 1px; height: 28px;
+    background: var(--border);
+  }
+
+  .store-info {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+
+  .store-name {
+    font-size: 14px; font-weight: 600; color: var(--text-primary);
+  }
+
+  .store-meta {
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  .topbar-center {
+    display: flex; align-items: center; gap: 24px;
+  }
+
+  .stat-item {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+
+  .stat-num {
+    font-size: 22px; font-weight: 700; line-height: 1;
+  }
+
+  .stat-num.orange { color: var(--accent-orange); }
+  .stat-num.red { color: var(--accent-red); }
+  .stat-num.green { color: var(--accent-green); }
+  .stat-num.blue { color: var(--accent-blue); }
+
+  .stat-label {
+    font-size: 11px; color: var(--text-muted); white-space: nowrap;
+  }
+
+  .stat-divider {
+    width: 1px; height: 36px; background: var(--border);
+  }
+
+  .topbar-right {
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .clock {
+    font-size: 20px; font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+  }
+
+  .date-display {
+    font-size: 11px; color: var(--text-muted); text-align: right;
+  }
+
+  .sound-btn {
+    width: 36px; height: 36px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+    color: var(--text-secondary);
+  }
+  .sound-btn:hover { background: var(--bg-card-hover); border-color: var(--border-active); }
+
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 6px var(--accent-green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* ===== 过滤器栏 ===== */
+  .filterbar {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .filter-label {
+    font-size: 12px; color: var(--text-muted); margin-right: 4px;
+  }
+
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .filter-btn:hover { border-color: var(--border-active); color: var(--text-primary); }
+
+  .filter-btn.active {
+    background: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .filter-btn.orange.active { background: var(--accent-orange); border-color: var(--accent-orange); }
+  .filter-btn.red.active { background: var(--accent-red); border-color: var(--accent-red); }
+
+  .filter-gap { flex: 1; }
+
+  .view-switch {
+    display: flex; gap: 4px;
+  }
+
+  .view-btn {
+    width: 32px; height: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .view-btn.active { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+
+  /* ===== 主内容区 ===== */
+  .main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ===== 左侧订单队列 ===== */
+  .order-queue {
+    width: 320px;
+    flex-shrink: 0;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .queue-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .queue-title {
+    font-size: 13px; font-weight: 600; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .queue-count {
+    background: var(--accent-orange);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .queue-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .queue-list::-webkit-scrollbar { width: 4px; }
+  .queue-list::-webkit-scrollbar-track { background: transparent; }
+  .queue-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ===== 订单卡片 ===== */
+  .order-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .order-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent-blue);
+    border-radius: 10px 0 0 10px;
+  }
+
+  .order-card.urgent::before { background: var(--accent-red); }
+  .order-card.warning::before { background: var(--accent-orange); }
+  .order-card.done::before { background: var(--accent-green); }
+  .order-card.cancelled { opacity: 0.4; }
+  .order-card.cancelled::before { background: var(--text-muted); }
+
+  .order-card:hover { background: var(--bg-card-hover); border-color: var(--border-active); }
+
+  .order-card.selected {
+    border-color: var(--accent-blue);
+    background: #1a2540;
+    box-shadow: 0 0 0 1px var(--accent-blue), 0 4px 20px rgba(59,130,246,0.2);
+  }
+
+  .order-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .order-num {
+    font-size: 16px; font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+  }
+
+  .order-tags {
+    display: flex; gap: 4px; align-items: center;
+  }
+
+  .tag {
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tag.dine { background: var(--tag-dine); color: var(--tag-dine-text); }
+  .tag.delivery { background: var(--tag-delivery); color: var(--tag-delivery-text); }
+  .tag.takeout { background: var(--tag-takeout); color: var(--tag-takeout-text); }
+  .tag.urgent { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+  .tag.rush { background: #431407; color: #fdba74; border: 1px solid #7c2d12; }
+  .tag.new { background: #1e1b4b; color: #a5b4fc; animation: blink 1s infinite; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  .order-card-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .order-info { display: flex; flex-direction: column; gap: 3px; }
+
+  .order-table {
+    font-size: 13px; color: var(--text-secondary);
+  }
+
+  .order-time {
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  .order-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+
+  .countdown {
+    font-size: 18px; font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .countdown.green { color: var(--accent-green); }
+  .countdown.orange { color: var(--accent-orange); }
+  .countdown.red { color: var(--accent-red); animation: shake 0.5s infinite; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+  }
+
+  .countdown-label { font-size: 10px; color: var(--text-muted); }
+
+  .dishes-mini {
+    display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px;
+  }
+
+  .dish-mini-tag {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .dish-mini-tag.done-mini {
+    border-color: var(--status-done);
+    color: var(--status-done-text);
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  .progress-bar-wrap {
+    margin-top: 6px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* ===== 右侧详情区 ===== */
+  .detail-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-primary);
+  }
+
+  .detail-header {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .detail-order-info {
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .detail-order-num {
+    font-size: 28px; font-weight: 900;
+    color: var(--text-primary);
+    letter-spacing: 2px;
+  }
+
+  .detail-tags { display: flex; gap: 6px; align-items: center; }
+
+  .tag-lg {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .detail-meta {
+    display: flex; flex-direction: column; gap: 3px; margin-left: 8px;
+  }
+
+  .detail-meta-row {
+    font-size: 12px; color: var(--text-muted);
+    display: flex; gap: 16px;
+  }
+
+  .detail-meta-row span { display: flex; align-items: center; gap: 4px; }
+
+  .detail-countdown {
+    text-align: right;
+  }
+
+  .detail-countdown-num {
+    font-size: 42px; font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .detail-countdown-label {
+    font-size: 12px; color: var(--text-muted); margin-top: 2px;
+  }
+
+  /* ===== 菜品列表 ===== */
+  .dish-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+  }
+
+  .dish-list::-webkit-scrollbar { width: 4px; }
+  .dish-list::-webkit-scrollbar-track { background: transparent; }
+  .dish-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .dish-section-title {
+    font-size: 11px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 10px; margin-top: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .dish-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .dish-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .dish-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dish-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: transparent;
+    transition: background 0.3s;
+  }
+
+  .dish-card.status-pending::after { background: var(--status-pending-text); }
+  .dish-card.status-cooking::after { background: var(--accent-blue); }
+  .dish-card.status-done::after { background: var(--accent-green); }
+
+  .dish-card.status-cooking {
+    border-color: var(--accent-blue);
+    background: #141c2e;
+  }
+
+  .dish-card.status-done {
+    border-color: var(--status-done);
+    background: #0f1e14;
+    opacity: 0.75;
+  }
+
+  .dish-card-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .dish-name {
+    font-size: 16px; font-weight: 700; color: var(--text-primary);
+    line-height: 1.3; flex: 1;
+  }
+
+  .dish-name.done-text {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+
+  .dish-count {
+    font-size: 22px; font-weight: 900;
+    color: var(--accent-orange);
+    margin-left: 8px;
+    line-height: 1;
+    min-width: 24px;
+    text-align: right;
+  }
+
+  .dish-count.done-count { color: var(--text-muted); }
+
+  .dish-spec {
+    font-size: 11px; color: var(--text-muted);
+    margin-bottom: 4px;
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+
+  .spec-tag {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .dish-note {
+    font-size: 11px;
+    color: var(--accent-yellow);
+    background: rgba(234,179,8,0.08);
+    border: 1px solid rgba(234,179,8,0.2);
+    border-radius: 4px;
+    padding: 3px 7px;
+    margin-top: 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .dish-status-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px;
+  }
+
+  .dish-status-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .dish-status-badge.pending {
+    background: var(--status-pending);
+    color: var(--status-pending-text);
+  }
+
+  .dish-status-badge.cooking {
+    background: var(--status-cooking);
+    color: var(--status-cooking-text);
+    animation: cookingPulse 2s infinite;
+  }
+
+  @keyframes cookingPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.4); }
+    50% { box-shadow: 0 0 0 4px rgba(59,130,246,0); }
+  }
+
+  .dish-status-badge.done {
+    background: var(--status-done);
+    color: var(--status-done-text);
+  }
+
+  .dish-action-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .dish-action-btn.start {
+    background: rgba(59,130,246,0.15);
+    color: var(--accent-blue);
+    border: 1px solid rgba(59,130,246,0.3);
+  }
+  .dish-action-btn.start:hover { background: var(--accent-blue); color: #fff; }
+
+  .dish-action-btn.finish {
+    background: rgba(34,197,94,0.15);
+    color: var(--accent-green);
+    border: 1px solid rgba(34,197,94,0.3);
+  }
+  .dish-action-btn.finish:hover { background: var(--accent-green); color: #fff; }
+
+  .dish-action-btn.undo {
+    background: rgba(107,114,128,0.15);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .dish-action-btn.undo:hover { background: var(--bg-card-hover); color: var(--text-secondary); }
+
+  .done-check {
+    font-size: 20px;
+  }
+
+  /* ===== 底部操作栏 ===== */
+  .action-bar {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .action-btn {
+    padding: 0 20px;
+    height: 48px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+
+  .action-btn:hover { transform: translateY(-1px); }
+  .action-btn:active { transform: translateY(0); }
+
+  .btn-start-all {
+    background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+  }
+  .btn-start-all:hover { box-shadow: 0 6px 20px rgba(59,130,246,0.5); }
+
+  .btn-finish-all {
+    background: linear-gradient(135deg, #166534, #22c55e);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(34,197,94,0.3);
+    flex: 1;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .btn-finish-all:hover { box-shadow: 0 6px 20px rgba(34,197,94,0.5); }
+
+  .btn-rush {
+    background: rgba(234,179,8,0.12);
+    color: var(--accent-yellow);
+    border: 1px solid rgba(234,179,8,0.3);
+  }
+  .btn-rush:hover { background: rgba(234,179,8,0.25); }
+
+  .btn-cancel {
+    background: rgba(239,68,68,0.1);
+    color: var(--accent-red);
+    border: 1px solid rgba(239,68,68,0.25);
+  }
+  .btn-cancel:hover { background: rgba(239,68,68,0.2); }
+
+  .btn-print {
+    background: rgba(168,85,247,0.1);
+    color: var(--accent-purple);
+    border: 1px solid rgba(168,85,247,0.25);
+  }
+  .btn-print:hover { background: rgba(168,85,247,0.2); }
+
+  /* ===== 空状态 ===== */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    gap: 12px;
+  }
+
+  .empty-icon { font-size: 48px; opacity: 0.3; }
+  .empty-text { font-size: 14px; }
+
+  /* ===== 通知 Toast ===== */
+  .toast-container {
+    position: fixed;
+    top: 70px; right: 20px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--text-primary);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    display: flex; align-items: center; gap: 8px;
+    animation: slideIn 0.3s ease;
+    min-width: 220px;
+  }
+
+  .toast.success { border-left: 3px solid var(--accent-green); }
+  .toast.warning { border-left: 3px solid var(--accent-orange); }
+  .toast.error { border-left: 3px solid var(--accent-red); }
+  .toast.info { border-left: 3px solid var(--accent-blue); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ===== 已完成订单淡出 ===== */
+  .order-card.completing {
+    animation: fadeComplete 0.5s forwards;
+  }
+
+  @keyframes fadeComplete {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.02); background: rgba(34,197,94,0.1); border-color: var(--accent-green); }
+    100% { transform: scale(0.95); opacity: 0.5; }
+  }
+
+  /* ===== 新订单进入动画 ===== */
+  .order-card.entering {
+    animation: cardEnter 0.4s ease;
+  }
+
+  @keyframes cardEnter {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ===== 模拟数据标签 ===== */
+  .demo-badge {
+    position: fixed;
+    bottom: 16px; right: 16px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: var(--accent-blue);
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ===== 响应式调整 ===== */
+  @media (max-width: 1200px) {
+    .order-queue { width: 280px; }
+    .topbar-center { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">
+      <div class="logo-icon">🍳</div>
+      <div>
+        <div class="logo-text">美团 KDS</div>
+        <div class="logo-sub">智能后厨系统</div>
+      </div>
+    </div>
+    <div class="divider-v"></div>
+    <div class="store-info">
+      <div class="store-name">🏪 费大厨·长沙总部店</div>
+      <div class="store-meta">后厨档口 A · 主厨屏 · 2026/03/04</div>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <div class="stat-item">
+      <span class="stat-num orange" id="stat-pending">5</span>
+      <span class="stat-label">待制作</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num blue" id="stat-cooking">2</span>
+      <span class="stat-label">制作中</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num green" id="stat-done">8</span>
+      <span class="stat-label">已完成</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num red" id="stat-timeout">1</span>
+      <span class="stat-label">超时预警</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="status-dot"></div>
+    <div>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date-display">2026年3月4日 星期三</div>
+    </div>
+    <button class="sound-btn" id="sound-btn" onclick="toggleSound()" title="声音提醒">🔔</button>
+  </div>
+</div>
+
+<!-- 过滤器栏 -->
+<div class="filterbar">
+  <span class="filter-label">筛选：</span>
+  <button class="filter-btn active" onclick="filterOrders('all', this)">全部</button>
+  <button class="filter-btn" onclick="filterOrders('pending', this)">待制作</button>
+  <button class="filter-btn" onclick="filterOrders('cooking', this)">制作中</button>
+  <button class="filter-btn" onclick="filterOrders('done', this)">已完成</button>
+  <button class="filter-btn orange active" id="urgent-filter" onclick="filterOrders('urgent', this)">🚨 加急</button>
+  <button class="filter-btn" onclick="filterOrders('dine', this)">🍽 堂食</button>
+  <button class="filter-btn" onclick="filterOrders('delivery', this)">🛵 外卖</button>
+  <button class="filter-btn" onclick="filterOrders('takeout', this)">📦 自提</button>
+  <div class="filter-gap"></div>
+  <div class="view-switch">
+    <button class="view-btn active" title="网格视图">⊞</button>
+    <button class="view-btn" title="列表视图">≡</button>
+  </div>
+  <button class="action-btn btn-start-all" style="height:32px;font-size:12px;padding:0 14px;margin-left:8px;" onclick="addNewOrder()">+ 模拟新订单</button>
+</div>
+
+<!-- 主内容 -->
+<div class="main">
+  <!-- 左侧订单队列 -->
+  <div class="order-queue">
+    <div class="queue-header">
+      <span class="queue-title">订单队列</span>
+      <span class="queue-count" id="queue-count">7</span>
+    </div>
+    <div class="queue-list" id="queue-list">
+      <!-- 由JS动态生成 -->
+    </div>
+  </div>
+
+  <!-- 右侧详情区 -->
+  <div class="detail-area" id="detail-area">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">🍽️</div>
+      <div class="empty-text">← 点击左侧订单查看详情</div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast 通知容器 -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- 演示标签 -->
+<div class="demo-badge">🎯 交互原型 · 点击订单卡片开始操作</div>
+
+<script>
+// ===== 数据模型 =====
+const DISH_STATUS = { PENDING: 'pending', COOKING: 'cooking', DONE: 'done' };
+const ORDER_TYPE = { DINE: 'dine', DELIVERY: 'delivery', TAKEOUT: 'takeout' };
+
+let selectedOrderId = null;
+let soundEnabled = true;
+let clockInterval = null;
+let countdownIntervals = {};
+let filterMode = 'all';
+
+const orders = [
+  {
+    id: 'A018',
+    type: ORDER_TYPE.DINE,
+    table: '8号桌 · 4人',
+    createTime: new Date(Date.now() - 8 * 60000),
+    targetMinutes: 20,
+    status: 'cooking',
+    urgent: true,
+    rush: false,
+    isNew: false,
+    dishes: [
+      { id: 'd1', name: '辣椒炒肉', spec: '正常辣', qty: 2, note: '不放蒜', status: DISH_STATUS.COOKING },
+      { id: 'd2', name: '剁椒鱼头', spec: '大份', qty: 1, note: '要特辣', status: DISH_STATUS.COOKING },
+      { id: 'd3', name: '毛豆炒腊肉', spec: '标准', qty: 1, note: '', status: DISH_STATUS.PENDING },
+      { id: 'd4', name: '紫菜蛋花汤', spec: '例汤', qty: 2, note: '', status: DISH_STATUS.DONE },
+    ]
+  },
+  {
+    id: 'B032',
+    type: ORDER_TYPE.DELIVERY,
+    table: '美团外卖 #7731',
+    createTime: new Date(Date.now() - 3 * 60000),
+    targetMinutes: 15,
+    status: 'pending',
+    urgent: false,
+    rush: false,
+    isNew: true,
+    dishes: [
+      { id: 'd5', name: '农家小炒肉', spec: '微辣', qty: 1, note: '', status: DISH_STATUS.PENDING },
+      { id: 'd6', name: '清炒时蔬', spec: '标准', qty: 1, note: '少油', status: DISH_STATUS.PENDING },
+      { id: 'd7', name: '白米饭', spec: '大碗', qty: 2, note: '', status: DISH_STATUS.PENDING },
+    ]
+  },
+  {
+    id: 'C009',
+    type: ORDER_TYPE.DINE,
+    table: '3号桌 · 2人',
+    createTime: new Date(Date.now() - 15 * 60000),
+    targetMinutes: 18,
+    status: 'cooking',
+    urgent: false,
+    rush: true,
+    isNew: false,
+    dishes: [
+      { id: 'd8', name: '东安子鸡', spec: '标准', qty: 1, note: '', status: DISH_STATUS.DONE },
+      { id: 'd9', name: '干锅花菜', spec: '微辣', qty: 1, note: '', status: DISH_STATUS.COOKING },
+      { id: 'd10', name: '冬瓜排骨汤', spec: '例汤', qty: 2, note: '少盐', status: DISH_STATUS.PENDING },
+    ]
+  },
+  {
+    id: 'D045',
+    type: ORDER_TYPE.TAKEOUT,
+    table: '自提 · 张先生',
+    createTime: new Date(Date.now() - 1 * 60000),
+    targetMinutes: 12,
+    status: 'pending',
+    urgent: false,
+    rush: false,
+    isNew: true,
+    dishes: [
+      { id: 'd11', name: '红烧肉盖饭', spec: '套餐', qty: 1, note: '加辣', status: DISH_STATUS.PENDING },
+      { id: 'd12', name: '绿豆汤', spec: '例杯', qty: 1, note: '', status: DISH_STATUS.PENDING },
+    ]
+  },
+  {
+    id: 'A019',
+    type: ORDER_TYPE.DINE,
+    table: '12号桌 · 6人',
+    createTime: new Date(Date.now() - 22 * 60000),
+    targetMinutes: 25,
+    status: 'pending',
+    urgent: true,
+    rush: false,
+    isNew: false,
+    dishes: [
+      { id: 'd13', name: '剁椒蒸臭豆腐', spec: '特辣', qty: 2, note: '', status: DISH_STATUS.DONE },
+      { id: 'd14', name: '腊肉炒藕', spec: '标准', qty: 1, note: '', status: DISH_STATUS.DONE },
+      { id: 'd15', name: '口味虾', spec: '2斤', qty: 1, note: '超辣', status: DISH_STATUS.PENDING },
+      { id: 'd16', name: '糖醋里脊', spec: '标准', qty: 1, note: '', status: DISH_STATUS.PENDING },
+      { id: 'd17', name: '蒜蓉粉丝娃娃菜', spec: '大份', qty: 1, note: '少盐', status: DISH_STATUS.PENDING },
+    ]
+  },
+  {
+    id: 'B033',
+    type: ORDER_TYPE.DELIVERY,
+    table: '饿了么 #4421',
+    createTime: new Date(Date.now() - 18 * 60000),
+    targetMinutes: 20,
+    status: 'done',
+    urgent: false,
+    rush: false,
+    isNew: false,
+    dishes: [
+      { id: 'd18', name: '农家土鸡汤', spec: '例份', qty: 1, note: '', status: DISH_STATUS.DONE },
+      { id: 'd19', name: '米饭', spec: '2碗', qty: 2, note: '', status: DISH_STATUS.DONE },
+    ]
+  },
+  {
+    id: 'C010',
+    type: ORDER_TYPE.DINE,
+    table: '5号桌 · 3人',
+    createTime: new Date(Date.now() - 5 * 60000),
+    targetMinutes: 15,
+    status: 'pending',
+    urgent: false,
+    rush: false,
+    isNew: false,
+    dishes: [
+      { id: 'd20', name: '青椒肉丝', spec: '微辣', qty: 1, note: '', status: DISH_STATUS.PENDING },
+      { id: 'd21', name: '番茄炒蛋', spec: '标准', qty: 1, note: '少糖', status: DISH_STATUS.PENDING },
+      { id: 'd22', name: '麻婆豆腐', spec: '中辣', qty: 1, note: '', status: DISH_STATUS.PENDING },
+      { id: 'd23', name: '白米饭', spec: '3碗', qty: 3, note: '', status: DISH_STATUS.PENDING },
+    ]
+  }
+];
+
+// ===== 工具函数 =====
+function getElapsed(createTime) {
+  return Math.floor((Date.now() - createTime) / 1000);
+}
+
+function getRemaining(order) {
+  const elapsed = getElapsed(order.createTime);
+  return order.targetMinutes * 60 - elapsed;
+}
+
+function formatCountdown(seconds) {
+  if (seconds <= 0) {
+    const over = Math.abs(seconds);
+    return `+${String(Math.floor(over/60)).padStart(2,'0')}:${String(over%60).padStart(2,'0')}`;
+  }
+  return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;
+}
+
+function getCountdownClass(seconds) {
+  if (seconds <= 0) return 'red';
+  if (seconds < 180) return 'orange';
+  return 'green';
+}
+
+function getOrderStatusClass(order) {
+  const rem = getRemaining(order);
+  if (order.status === 'done') return 'done';
+  if (rem <= 0) return 'urgent';
+  if (order.urgent || rem < 180) return 'warning';
+  return '';
+}
+
+function getDishProgress(order) {
+  const total = order.dishes.length;
+  const done = order.dishes.filter(d => d.status === DISH_STATUS.DONE).length;
+  return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+
+function getTypeLabel(type) {
+  const map = { dine: ['堂食','dine'], delivery: ['外卖','delivery'], takeout: ['自提','takeout'] };
+  return map[type] || ['未知',''];
+}
+
+function getTypeIcon(type) {
+  return { dine: '🍽', delivery: '🛵', takeout: '📦' }[type] || '';
+}
+
+function formatTime(date) {
+  return `${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+}
+
+// ===== 渲染订单队列 =====
+function renderQueue() {
+  const container = document.getElementById('queue-list');
+  const filtered = filterOrders_fn(filterMode);
+  container.innerHTML = '';
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state" style="padding:40px 0"><div class="empty-icon">✅</div><div class="empty-text">暂无订单</div></div>`;
+    document.getElementById('queue-count').textContent = '0';
+    return;
+  }
+
+  // 排序：超时 > 加急 > 催单 > 待制作 > 制作中 > 已完成
+  const sorted = [...filtered].sort((a, b) => {
+    const ra = getRemaining(a), rb = getRemaining(b);
+    if (a.status === 'done' && b.status !== 'done') return 1;
+    if (b.status === 'done' && a.status !== 'done') return -1;
+    if (a.urgent && !b.urgent) return -1;
+    if (b.urgent && !a.urgent) return 1;
+    return ra - rb;
+  });
+
+  document.getElementById('queue-count').textContent = sorted.length;
+
+  sorted.forEach(order => {
+    const rem = getRemaining(order);
+    const prog = getDishProgress(order);
+    const [typeText, typeCls] = getTypeLabel(order.type);
+    const statusClass = getOrderStatusClass(order);
+
+    const card = document.createElement('div');
+    card.className = `order-card ${statusClass} ${order.id === selectedOrderId ? 'selected' : ''} ${order.isNew ? 'entering' : ''}`;
+    card.dataset.orderId = order.id;
+    card.onclick = () => selectOrder(order.id);
+
+    const dishMinis = order.dishes.map(d =>
+      `<span class="dish-mini-tag ${d.status === DISH_STATUS.DONE ? 'done-mini' : ''}">${d.name.slice(0,4)}</span>`
+    ).join('');
+
+    card.innerHTML = `
+      <div class="order-card-header">
+        <span class="order-num"># ${order.id}</span>
+        <div class="order-tags">
+          ${order.isNew ? '<span class="tag new">NEW</span>' : ''}
+          ${order.urgent ? '<span class="tag urgent">🚨催</span>' : ''}
+          ${order.rush ? '<span class="tag rush">⚡加急</span>' : ''}
+          <span class="tag ${typeCls}">${getTypeIcon(order.type)} ${typeText}</span>
+        </div>
+      </div>
+      <div class="order-card-body">
+        <div class="order-info">
+          <span class="order-table">${order.table}</span>
+          <span class="order-time">下单 ${formatTime(order.createTime)}</span>
+        </div>
+        <div class="order-progress">
+          <span class="countdown ${order.status === 'done' ? 'green' : getCountdownClass(rem)}" id="cd-${order.id}">
+            ${order.status === 'done' ? '✓完成' : formatCountdown(rem)}
+          </span>
+          <span class="countdown-label">${order.status === 'done' ? '' : '剩余'}</span>
+        </div>
+      </div>
+      <div class="dishes-mini">${dishMinis}</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${prog.pct}%"></div>
+      </div>
+    `;
+
+    container.appendChild(card);
+
+    // 标记为非新订单
+    setTimeout(() => { order.isNew = false; }, 500);
+  });
+
+  updateStats();
+}
+
+// ===== 渲染订单详情 =====
+function renderDetail(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order) return;
+
+  const area = document.getElementById('detail-area');
+  const rem = getRemaining(order);
+  const [typeText, typeCls] = getTypeLabel(order.type);
+  const prog = getDishProgress(order);
+
+  const pendingDishes = order.dishes.filter(d => d.status === DISH_STATUS.PENDING);
+  const cookingDishes = order.dishes.filter(d => d.status === DISH_STATUS.COOKING);
+  const doneDishes = order.dishes.filter(d => d.status === DISH_STATUS.DONE);
+
+  function renderDishCard(dish) {
+    const isDone = dish.status === DISH_STATUS.DONE;
+    const isCooking = dish.status === DISH_STATUS.COOKING;
+    const isPending = dish.status === DISH_STATUS.PENDING;
+
+    let actionBtn = '';
+    if (isPending) actionBtn = `<button class="dish-action-btn start" onclick="startDish('${order.id}','${dish.id}')">开始制作</button>`;
+    else if (isCooking) actionBtn = `<button class="dish-action-btn finish" onclick="finishDish('${order.id}','${dish.id}')">✓ 完成</button>`;
+    else actionBtn = `<button class="dish-action-btn undo" onclick="undoDish('${order.id}','${dish.id}')">↺ 撤销</button>`;
+
+    let statusBadge = '';
+    if (isPending) statusBadge = `<span class="dish-status-badge pending">待制作</span>`;
+    else if (isCooking) statusBadge = `<span class="dish-status-badge cooking">🔥 制作中</span>`;
+    else statusBadge = `<span class="dish-status-badge done">✓ 已完成</span>`;
+
+    return `
+      <div class="dish-card status-${dish.status}" id="dish-${dish.id}">
+        <div class="dish-card-top">
+          <span class="dish-name ${isDone ? 'done-text' : ''}">${dish.name}</span>
+          <span class="dish-count ${isDone ? 'done-count' : ''}">×${dish.qty}</span>
+        </div>
+        <div class="dish-spec">
+          <span class="spec-tag">${dish.spec}</span>
+        </div>
+        ${dish.note ? `<div class="dish-note">⚠️ 备注：${dish.note}</div>` : ''}
+        <div class="dish-status-row">
+          ${statusBadge}
+          ${actionBtn}
+        </div>
+      </div>
+    `;
+  }
+
+  const cookingSection = cookingDishes.length > 0 ? `
+    <div class="dish-section-title">🔥 制作中 (${cookingDishes.length})</div>
+    <div class="dish-grid">${cookingDishes.map(renderDishCard).join('')}</div>
+  ` : '';
+
+  const pendingSection = pendingDishes.length > 0 ? `
+    <div class="dish-section-title">⏳ 待制作 (${pendingDishes.length})</div>
+    <div class="dish-grid">${pendingDishes.map(renderDishCard).join('')}</div>
+  ` : '';
+
+  const doneSection = doneDishes.length > 0 ? `
+    <div class="dish-section-title">✅ 已完成 (${doneDishes.length})</div>
+    <div class="dish-grid">${doneDishes.map(renderDishCard).join('')}</div>
+  ` : '';
+
+  const allDone = order.status === 'done';
+  const canFinishAll = prog.pct === 100 && !allDone;
+
+  area.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-order-info">
+        <span class="detail-order-num"># ${order.id}</span>
+        <div class="detail-tags">
+          <span class="tag-lg tag ${typeCls}">${getTypeIcon(order.type)} ${typeText}</span>
+          ${order.urgent ? '<span class="tag-lg tag urgent">🚨 催单</span>' : ''}
+          ${order.rush ? '<span class="tag-lg tag rush">⚡ 加急</span>' : ''}
+          ${allDone ? '<span class="tag-lg tag takeout">✅ 已完成</span>' : ''}
+        </div>
+        <div class="detail-meta">
+          <div class="detail-meta-row">
+            <span>🪑 ${order.table}</span>
+            <span>⏰ 下单 ${formatTime(order.createTime)}</span>
+            <span>🎯 目标 ${order.targetMinutes}分钟</span>
+          </div>
+          <div class="detail-meta-row">
+            <span style="color:${prog.pct===100?'var(--accent-green)':'var(--text-secondary)'}">
+              📊 进度 ${prog.done}/${prog.total} 道菜 (${prog.pct}%)
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-countdown">
+        <div class="detail-countdown-num ${allDone ? 'green' : getCountdownClass(rem)}" id="detail-cd">
+          ${allDone ? '✓ 完成' : formatCountdown(rem)}
+        </div>
+        <div class="detail-countdown-label">${allDone ? '' : rem > 0 ? '剩余出餐时间' : '⚠️ 已超时'}</div>
+      </div>
+    </div>
+
+    <div class="dish-list">
+      ${cookingSection}
+      ${pendingSection}
+      ${doneSection}
+      ${order.dishes.length === 0 ? '<div class="empty-state"><div class="empty-icon">🍽️</div><div>暂无菜品</div></div>' : ''}
+    </div>
+
+    <div class="action-bar">
+      <button class="action-btn btn-start-all" onclick="startAllDishes('${order.id}')" ${allDone ? 'disabled style="opacity:0.3"' : ''}>
+        ▶ 全部开始制作
+      </button>
+      <button class="action-btn btn-rush" onclick="markUrgent('${order.id}')">
+        ${order.urgent ? '✓ 已催单' : '🚨 标记催单'}
+      </button>
+      <button class="action-btn btn-print" onclick="printOrder('${order.id}')">
+        🖨 打印传菜单
+      </button>
+      <button class="action-btn btn-finish-all" onclick="finishOrder('${order.id}')"
+        ${allDone ? 'disabled style="opacity:0.3;cursor:not-allowed"' : ''}>
+        ${allDone ? '✅ 订单已完成' : '🎉 整单完成出餐'}
+      </button>
+      <button class="action-btn btn-cancel" onclick="cancelOrder('${order.id}')" ${allDone ? 'disabled style="opacity:0.3"' : ''}>
+        ✕ 退款/作废
+      </button>
+    </div>
+  `;
+}
+
+// ===== 选择订单 =====
+function selectOrder(orderId) {
+  selectedOrderId = orderId;
+  document.getElementById('empty-state') && document.getElementById('empty-state').remove();
+  renderDetail(orderId);
+  renderQueue();
+}
+
+// ===== 菜品操作 =====
+function startDish(orderId, dishId) {
+  const order = orders.find(o => o.id === orderId);
+  const dish = order.dishes.find(d => d.id === dishId);
+  dish.status = DISH_STATUS.COOKING;
+  if (order.status === 'pending') order.status = 'cooking';
+  showToast(`🔥 ${dish.name} 开始制作`, 'info');
+  renderDetail(orderId);
+  renderQueue();
+}
+
+function finishDish(orderId, dishId) {
+  const order = orders.find(o => o.id === orderId);
+  const dish = order.dishes.find(d => d.id === dishId);
+  dish.status = DISH_STATUS.DONE;
+  showToast(`✅ ${dish.name} 制作完成`, 'success');
+  checkAutoComplete(order);
+  renderDetail(orderId);
+  renderQueue();
+}
+
+function undoDish(orderId, dishId) {
+  const order = orders.find(o => o.id === orderId);
+  const dish = order.dishes.find(d => d.id === dishId);
+  dish.status = DISH_STATUS.PENDING;
+  if (order.status === 'done') order.status = 'cooking';
+  showToast(`↺ ${dish.name} 已撤销`, 'warning');
+  renderDetail(orderId);
+  renderQueue();
+}
+
+function startAllDishes(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  order.dishes.forEach(d => {
+    if (d.status === DISH_STATUS.PENDING) d.status = DISH_STATUS.COOKING;
+  });
+  order.status = 'cooking';
+  showToast(`▶ 订单 #${orderId} 全部开始制作`, 'info');
+  renderDetail(orderId);
+  renderQueue();
+}
+
+function finishOrder(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  order.dishes.forEach(d => d.status = DISH_STATUS.DONE);
+  order.status = 'done';
+  order.urgent = false;
+  showToast(`🎉 订单 #${orderId} 整单出餐完成！`, 'success');
+  renderDetail(orderId);
+  renderQueue();
+  // 触发完成动画
+  setTimeout(() => {
+    const card = document.querySelector(`[data-order-id="${orderId}"]`);
+    if (card) card.classList.add('completing');
+  }, 100);
+}
+
+function cancelOrder(orderId) {
+  if (!confirm(`确认作废订单 #${orderId}？此操作不可撤销。`)) return;
+  const order = orders.find(o => o.id === orderId);
+  order.status = 'cancelled';
+  order.dishes.forEach(d => d.status = DISH_STATUS.PENDING);
+  showToast(`✕ 订单 #${orderId} 已作废`, 'error');
+  selectedOrderId = null;
+  document.getElementById('detail-area').innerHTML = '<div class="empty-state"><div class="empty-icon">🚫</div><div class="empty-text">订单已作废</div></div>';
+  renderQueue();
+}
+
+function markUrgent(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  order.urgent = !order.urgent;
+  showToast(order.urgent ? `🚨 已标记催单 #${orderId}` : `订单 #${orderId} 催单已取消`, order.urgent ? 'warning' : 'info');
+  renderDetail(orderId);
+  renderQueue();
+}
+
+function printOrder(orderId) {
+  showToast(`🖨 传菜单已发送打印机`, 'info');
+}
+
+function checkAutoComplete(order) {
+  const allDone = order.dishes.every(d => d.status === DISH_STATUS.DONE);
+  if (allDone && order.status !== 'done') {
+    showToast(`💡 订单 #${order.id} 所有菜品已完成，可点击「整单完成出餐」`, 'success');
+  }
+}
+
+// ===== 筛选 =====
+function filterOrders_fn(mode) {
+  return orders.filter(o => {
+    if (o.status === 'cancelled') return false;
+    if (mode === 'all') return true;
+    if (mode === 'pending') return o.status === 'pending';
+    if (mode === 'cooking') return o.status === 'cooking';
+    if (mode === 'done') return o.status === 'done';
+    if (mode === 'urgent') return o.urgent;
+    if (mode === 'dine') return o.type === ORDER_TYPE.DINE;
+    if (mode === 'delivery') return o.type === ORDER_TYPE.DELIVERY;
+    if (mode === 'takeout') return o.type === ORDER_TYPE.TAKEOUT;
+    return true;
+  });
+}
+
+function filterOrders(mode, btn) {
+  filterMode = mode;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQueue();
+}
+
+// ===== 新增模拟订单 =====
+let orderCounter = 100;
+const dishPool = [
+  {name:'红烧肉', spec:'半份'}, {name:'辣椒炒肉', spec:'标准'}, {name:'鱼香肉丝', spec:'微辣'},
+  {name:'农家腊味煲', spec:'例份'}, {name:'白切鸡', spec:'半只'}, {name:'蒜泥白肉', spec:'标准'},
+  {name:'麻婆豆腐', spec:'中辣'}, {name:'番茄炒蛋', spec:'标准'}, {name:'扬州炒饭', spec:'大份'},
+  {name:'水煮鱼', spec:'2斤'}, {name:'干锅鸡', spec:'例份'}, {name:'米饭', spec:'2碗'}
+];
+const tablePool = ['1号桌·2人','2号桌·4人','6号桌·6人','VIP1·8人','9号桌·3人'];
+const types = [ORDER_TYPE.DINE, ORDER_TYPE.DELIVERY, ORDER_TYPE.TAKEOUT];
+
+function addNewOrder() {
+  orderCounter++;
+  const type = types[Math.floor(Math.random() * types.length)];
+  const num = Math.floor(Math.random() * 3) + 1;
+  const shuffled = [...dishPool].sort(() => Math.random() - 0.5).slice(0, num + 1);
+  const dishes = shuffled.map((d, i) => ({
+    id: `nd${orderCounter}_${i}`,
+    name: d.name, spec: d.spec,
+    qty: Math.floor(Math.random() * 2) + 1,
+    note: Math.random() > 0.7 ? '少盐少油' : '',
+    status: DISH_STATUS.PENDING
+  }));
+  const table = type === ORDER_TYPE.DINE ? tablePool[Math.floor(Math.random() * tablePool.length)]
+              : type === ORDER_TYPE.DELIVERY ? `美团外卖 #${Math.floor(Math.random()*9000+1000)}`
+              : `自提·${['李先生','王女士','张先生'][Math.floor(Math.random()*3)]}`;
+  const newOrder = {
+    id: `N${orderCounter}`,
+    type, table,
+    createTime: new Date(),
+    targetMinutes: 15 + Math.floor(Math.random() * 10),
+    status: 'pending',
+    urgent: false, rush: false, isNew: true,
+    dishes
+  };
+  orders.unshift(newOrder);
+  showToast(`🆕 新订单 #${newOrder.id} 已到达 · ${table}`, 'info');
+  if (soundEnabled) playBeep();
+  renderQueue();
+  selectOrder(newOrder.id);
+}
+
+// ===== 声音 =====
+let audioCtx = null;
+function playBeep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('sound-btn').textContent = soundEnabled ? '🔔' : '🔕';
+  showToast(soundEnabled ? '🔔 声音提醒已开启' : '🔕 声音提醒已关闭', 'info');
+}
+
+// ===== Toast =====
+function showToast(msg, type = 'info', duration = 2800) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success: '✅', warning: '⚠️', error: '❌', info: 'ℹ️' };
+  toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'none';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(20px)';
+    toast.style.transition = 'all 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+
+// ===== 时钟 =====
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+}
+
+// ===== 倒计时更新 =====
+function updateCountdowns() {
+  orders.forEach(order => {
+    if (order.status === 'done' || order.status === 'cancelled') return;
+    const rem = getRemaining(order);
+    const el = document.getElementById(`cd-${order.id}`);
+    if (el) {
+      el.textContent = formatCountdown(rem);
+      el.className = `countdown ${getCountdownClass(rem)}`;
+    }
+    const detailEl = document.getElementById('detail-cd');
+    if (detailEl && selectedOrderId === order.id) {
+      detailEl.textContent = formatCountdown(rem);
+      detailEl.className = `detail-countdown-num ${getCountdownClass(rem)}`;
+    }
+  });
+}
+
+// ===== 统计更新 =====
+function updateStats() {
+  const active = orders.filter(o => o.status !== 'cancelled');
+  document.getElementById('stat-pending').textContent = active.filter(o => o.status === 'pending').length;
+  document.getElementById('stat-cooking').textContent = active.filter(o => o.status === 'cooking').length;
+  document.getElementById('stat-done').textContent = active.filter(o => o.status === 'done').length;
+  document.getElementById('stat-timeout').textContent = active.filter(o => o.status !== 'done' && getRemaining(o) <= 0).length;
+}
+
+// ===== 初始化 =====
+window.onload = () => {
+  updateClock();
+  setInterval(updateClock, 1000);
+  setInterval(updateCountdowns, 1000);
+  setInterval(updateStats, 1000);
+  renderQueue();
+  // 默认选中第一个订单
+  setTimeout(() => { selectOrder(orders[0].id); }, 300);
+  showToast('🍳 美团 KDS 后厨系统已就绪', 'success');
+};
+</script>
+</body>
+</html>
